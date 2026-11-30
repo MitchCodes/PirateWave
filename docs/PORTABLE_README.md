@@ -89,6 +89,12 @@ Open **Cookbook** in the sidebar to import microphone-cleaning, music-ducking, s
 
 **Scenes** recall mixer and built-in effect settings. **Recording** record aligned raw/processed tracks or capture armed history. **Automation** builds When / If / Then rules and always starts disarmed. Import **Captain’s Log** from Cookbook for an example. See [the workflow guide](WORKFLOWS.md) for setup, controller actions, export and interrupted-take recovery. Take audio is stored separately from workspace JSON.
 
+## Effect Presets
+
+Open **Presets…** in an effect rack to browse 16 built-in effect chains, replace or
+append a chain, and save your own presets. Built-ins stay intact; personal copies can
+be updated, renamed, deleted, imported, and exported. See [Effect Presets](EFFECT_PRESETS.md).
+
 ## Device audio formats
 
 In Mixer, expand **Audio format** beneath a microphone, output bus, or Listen device to choose supported sample rates and encodings. Auto follows the device default. The processing engine remains 48 kHz stereo float. See [Audio format settings](AUDIO_FORMATS.md) for conversion, recovery, and Windows shared-mode limits.

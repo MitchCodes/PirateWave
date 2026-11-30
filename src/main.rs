@@ -6,6 +6,7 @@ mod audio_io;
 mod audio_scheduling;
 mod control;
 mod diagnostics;
+mod effect_presets;
 mod engine;
 mod extensions;
 mod hotkeys;
@@ -215,6 +216,7 @@ fn run_app() -> anyhow::Result<()> {
         a == "--ui-smoke-test"
             || a == "--ui-smoke"
             || a == "--tools-ui-smoke"
+            || a == "--presets-ui-smoke"
             || a == "--effect-tuning-smoke"
             || a == "--workflows-ui-smoke"
     });

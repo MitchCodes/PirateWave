@@ -2,6 +2,7 @@
 pub mod actions;
 pub mod audio_format;
 pub mod control;
+pub mod effect_presets;
 pub mod effects;
 pub mod graph;
 pub mod project;

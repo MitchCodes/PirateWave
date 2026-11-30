@@ -13,6 +13,7 @@ pub(super) fn app() -> PirateWaveApp {
     let (_, load_rx) = mpsc::channel();
     let settings = AppSettings::default();
     PirateWaveApp {
+        preset_ui: Default::default(),
         editing: Default::default(),
         format_picker: Default::default(),
         effect_tuning: Default::default(),
@@ -528,6 +529,7 @@ pub(super) fn render(
         });
         app.dialogs(ctx);
         app.voice_help(ctx);
+        app.effect_presets_window(ctx);
         app.finish_edit_frame(ctx, before);
     })
 }

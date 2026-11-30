@@ -10,6 +10,7 @@
 - [Application Capture](APPLICATION_CAPTURE.md)
 - [Rack processors and shortcuts](RACK_PROCESSORS.md)
 - [Effect tuning and live displays](EFFECT_TUNING.md)
+- [Effect Presets](EFFECT_PRESETS.md)
 - [Automatic Voice Correction](AUTOMATIC_VOICE_CORRECTION.md)
 - [Auto Ducking](AUTO_DUCKING.md)
 - [Recording and playback](RECORDING.md)

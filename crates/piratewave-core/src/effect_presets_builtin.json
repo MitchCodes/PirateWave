@@ -1,0 +1,564 @@
+[
+  {
+    "id": "builtin.abyssal-voice",
+    "name": "Abyssal Voice",
+    "description": "A nine-semitone drop for a very low creature voice. Pitch shifting also changes vocal color.",
+    "category": "Pitch",
+    "effects": [
+      {
+        "kind": "pitch",
+        "enabled": true,
+        "parameters": {
+          "semitones": -9,
+          "mix": 1
+        }
+      },
+      {
+        "kind": "limiter",
+        "enabled": true,
+        "parameters": {
+          "ceiling": -2,
+          "release": 65
+        }
+      }
+    ]
+  },
+  {
+    "id": "builtin.dark-giant",
+    "name": "Dark Giant",
+    "description": "A five-semitone drop for a deep character voice. Keep the microphone close for clear consonants.",
+    "category": "Pitch",
+    "effects": [
+      {
+        "kind": "pitch",
+        "enabled": true,
+        "parameters": {
+          "semitones": -5,
+          "mix": 1
+        }
+      },
+      {
+        "kind": "limiter",
+        "enabled": true,
+        "parameters": {
+          "ceiling": -2,
+          "release": 65
+        }
+      }
+    ]
+  },
+  {
+    "id": "builtin.low-narrator",
+    "name": "Low Narrator",
+    "description": "A gentle two-semitone drop for a lower speaking character, without adding distortion.",
+    "category": "Pitch",
+    "effects": [
+      {
+        "kind": "pitch",
+        "enabled": true,
+        "parameters": {
+          "semitones": -2,
+          "mix": 1
+        }
+      },
+      {
+        "kind": "limiter",
+        "enabled": true,
+        "parameters": {
+          "ceiling": -2,
+          "release": 65
+        }
+      }
+    ]
+  },
+  {
+    "id": "builtin.bright-character",
+    "name": "Bright Character",
+    "description": "A gentle two-semitone lift for a lighter speaking character.",
+    "category": "Pitch",
+    "effects": [
+      {
+        "kind": "pitch",
+        "enabled": true,
+        "parameters": {
+          "semitones": 2,
+          "mix": 1
+        }
+      },
+      {
+        "kind": "limiter",
+        "enabled": true,
+        "parameters": {
+          "ceiling": -2,
+          "release": 65
+        }
+      }
+    ]
+  },
+  {
+    "id": "builtin.pocket-sprite",
+    "name": "Pocket Sprite",
+    "description": "A five-semitone lift for a small, playful cartoon voice.",
+    "category": "Pitch",
+    "effects": [
+      {
+        "kind": "pitch",
+        "enabled": true,
+        "parameters": {
+          "semitones": 5,
+          "mix": 1
+        }
+      },
+      {
+        "kind": "limiter",
+        "enabled": true,
+        "parameters": {
+          "ceiling": -2,
+          "release": 65
+        }
+      }
+    ]
+  },
+  {
+    "id": "builtin.helium-character",
+    "name": "Helium Character",
+    "description": "A nine-semitone lift for an exaggerated tiny character. Not a natural voice conversion.",
+    "category": "Pitch",
+    "effects": [
+      {
+        "kind": "pitch",
+        "enabled": true,
+        "parameters": {
+          "semitones": 9,
+          "mix": 1
+        }
+      },
+      {
+        "kind": "limiter",
+        "enabled": true,
+        "parameters": {
+          "ceiling": -2,
+          "release": 65
+        }
+      }
+    ]
+  },
+  {
+    "id": "builtin.bright-automaton",
+    "name": "Bright Automaton",
+    "description": "Raised pitch and a synthesized robotic carrier retain some speech detail beneath the machine tone.",
+    "category": "Robotic",
+    "effects": [
+      {
+        "kind": "pitch",
+        "enabled": true,
+        "parameters": {
+          "semitones": 5,
+          "mix": 1
+        }
+      },
+      {
+        "kind": "vocoder",
+        "enabled": true,
+        "parameters": {
+          "mode": 1,
+          "carrier": 180,
+          "release": 65,
+          "mix": 0.48
+        }
+      },
+      {
+        "kind": "resonator",
+        "enabled": true,
+        "parameters": {
+          "frequency": 360,
+          "feedback": 0.35,
+          "damping": 0.55,
+          "mix": 0.16
+        }
+      },
+      {
+        "kind": "limiter",
+        "enabled": true,
+        "parameters": {
+          "ceiling": -2,
+          "release": 65
+        }
+      }
+    ]
+  },
+  {
+    "id": "builtin.bass-automaton",
+    "name": "Bass Automaton",
+    "description": "Lowered pitch with a low synthesized carrier for a heavy mechanical character.",
+    "category": "Robotic",
+    "effects": [
+      {
+        "kind": "pitch",
+        "enabled": true,
+        "parameters": {
+          "semitones": -5,
+          "mix": 1
+        }
+      },
+      {
+        "kind": "vocoder",
+        "enabled": true,
+        "parameters": {
+          "mode": 1,
+          "carrier": 85,
+          "release": 90,
+          "mix": 0.48
+        }
+      },
+      {
+        "kind": "resonator",
+        "enabled": true,
+        "parameters": {
+          "frequency": 170,
+          "feedback": 0.4,
+          "damping": 0.6,
+          "mix": 0.16
+        }
+      },
+      {
+        "kind": "limiter",
+        "enabled": true,
+        "parameters": {
+          "ceiling": -2,
+          "release": 65
+        }
+      }
+    ]
+  },
+  {
+    "id": "builtin.tin-toy-high",
+    "name": "Tin Toy High",
+    "description": "Raised cartoon pitch with a little brittle saturation and reduced bass.",
+    "category": "Character",
+    "effects": [
+      {
+        "kind": "pitch",
+        "enabled": true,
+        "parameters": {
+          "semitones": 5,
+          "mix": 1
+        }
+      },
+      {
+        "kind": "high_pass",
+        "enabled": true,
+        "parameters": {
+          "cutoff": 180
+        }
+      },
+      {
+        "kind": "distortion",
+        "enabled": true,
+        "parameters": {
+          "drive": 2.2,
+          "mode": 1,
+          "output": -7,
+          "mix": 0.16
+        }
+      },
+      {
+        "kind": "three_band_equalizer",
+        "enabled": true,
+        "parameters": {
+          "low": -2,
+          "mid": 1,
+          "high": 2
+        }
+      },
+      {
+        "kind": "limiter",
+        "enabled": true,
+        "parameters": {
+          "ceiling": -2,
+          "release": 65
+        }
+      }
+    ]
+  },
+  {
+    "id": "builtin.tin-toy-low",
+    "name": "Tin Toy Low",
+    "description": "Lowered cartoon pitch with warm distortion and a compact, slightly hollow tone.",
+    "category": "Character",
+    "effects": [
+      {
+        "kind": "pitch",
+        "enabled": true,
+        "parameters": {
+          "semitones": -5,
+          "mix": 1
+        }
+      },
+      {
+        "kind": "distortion",
+        "enabled": true,
+        "parameters": {
+          "drive": 2.4,
+          "mode": 0,
+          "output": -7,
+          "mix": 0.2
+        }
+      },
+      {
+        "kind": "three_band_equalizer",
+        "enabled": true,
+        "parameters": {
+          "low": -1,
+          "mid": 2,
+          "high": -2
+        }
+      },
+      {
+        "kind": "limiter",
+        "enabled": true,
+        "parameters": {
+          "ceiling": -2,
+          "release": 65
+        }
+      }
+    ]
+  },
+  {
+    "id": "builtin.crisp-microphone",
+    "name": "Crisp Microphone",
+    "description": "A clean treble lift with gently reduced low and middle bands. Does not synthesize a new voice.",
+    "category": "Microphone",
+    "effects": [
+      {
+        "kind": "three_band_equalizer",
+        "enabled": true,
+        "parameters": {
+          "low": -1.5,
+          "mid": -1.5,
+          "high": 4
+        }
+      },
+      {
+        "kind": "limiter",
+        "enabled": true,
+        "parameters": {
+          "ceiling": -2,
+          "release": 65
+        }
+      }
+    ]
+  },
+  {
+    "id": "builtin.warm-clear-microphone",
+    "name": "Warm Clear Microphone",
+    "description": "Warm lows, a small mid cut, and a clear top end for a fuller microphone sound.",
+    "category": "Microphone",
+    "effects": [
+      {
+        "kind": "three_band_equalizer",
+        "enabled": true,
+        "parameters": {
+          "low": 3,
+          "mid": -1.5,
+          "high": 3
+        }
+      },
+      {
+        "kind": "limiter",
+        "enabled": true,
+        "parameters": {
+          "ceiling": -2,
+          "release": 65
+        }
+      }
+    ]
+  },
+  {
+    "id": "builtin.workshop-bot",
+    "name": "Workshop Bot",
+    "description": "A short metallic resonance and moving comb filter for an animated workshop machine.",
+    "category": "Robotic",
+    "effects": [
+      {
+        "kind": "resonator",
+        "enabled": true,
+        "parameters": {
+          "frequency": 190,
+          "feedback": 0.6,
+          "damping": 0.45,
+          "mix": 0.35
+        }
+      },
+      {
+        "kind": "flanger",
+        "enabled": true,
+        "parameters": {
+          "rate": 1.1,
+          "depth": 1.6,
+          "feedback": 0.35,
+          "mix": 0.3
+        }
+      },
+      {
+        "kind": "gain",
+        "enabled": true,
+        "parameters": {
+          "gain": -2
+        }
+      },
+      {
+        "kind": "limiter",
+        "enabled": true,
+        "parameters": {
+          "ceiling": -2,
+          "release": 65
+        }
+      }
+    ]
+  },
+  {
+    "id": "builtin.bubble-circuit",
+    "name": "Bubble Circuit",
+    "description": "A brighter, faster metallic sweep with a hollow ringing center.",
+    "category": "Robotic",
+    "effects": [
+      {
+        "kind": "resonator",
+        "enabled": true,
+        "parameters": {
+          "frequency": 420,
+          "feedback": 0.5,
+          "damping": 0.35,
+          "mix": 0.36
+        }
+      },
+      {
+        "kind": "flanger",
+        "enabled": true,
+        "parameters": {
+          "rate": 2.3,
+          "depth": 2.8,
+          "feedback": 0.45,
+          "mix": 0.48
+        }
+      },
+      {
+        "kind": "three_band_equalizer",
+        "enabled": true,
+        "parameters": {
+          "low": -3,
+          "mid": 0,
+          "high": 3
+        }
+      },
+      {
+        "kind": "gain",
+        "enabled": true,
+        "parameters": {
+          "gain": -2
+        }
+      },
+      {
+        "kind": "limiter",
+        "enabled": true,
+        "parameters": {
+          "ceiling": -2,
+          "release": 65
+        }
+      }
+    ]
+  },
+  {
+    "id": "builtin.hollow-machine",
+    "name": "Hollow Machine",
+    "description": "A pronounced tuned resonance with a restrained top end for a hollow synthetic character.",
+    "category": "Robotic",
+    "effects": [
+      {
+        "kind": "resonator",
+        "enabled": true,
+        "parameters": {
+          "frequency": 145,
+          "feedback": 0.73,
+          "damping": 0.6,
+          "mix": 0.65
+        }
+      },
+      {
+        "kind": "three_band_equalizer",
+        "enabled": true,
+        "parameters": {
+          "low": -1.5,
+          "mid": 0,
+          "high": 1.5
+        }
+      },
+      {
+        "kind": "gain",
+        "enabled": true,
+        "parameters": {
+          "gain": -3
+        }
+      },
+      {
+        "kind": "limiter",
+        "enabled": true,
+        "parameters": {
+          "ceiling": -2,
+          "release": 65
+        }
+      }
+    ]
+  },
+  {
+    "id": "builtin.spectral-circuit",
+    "name": "Spectral Circuit",
+    "description": "Raised pitch and a bright, dense metallic resonance for a spectral machine voice.",
+    "category": "Robotic",
+    "effects": [
+      {
+        "kind": "pitch",
+        "enabled": true,
+        "parameters": {
+          "semitones": 6,
+          "mix": 0.8
+        }
+      },
+      {
+        "kind": "resonator",
+        "enabled": true,
+        "parameters": {
+          "frequency": 620,
+          "feedback": 0.7,
+          "damping": 0.3,
+          "mix": 0.5
+        }
+      },
+      {
+        "kind": "three_band_equalizer",
+        "enabled": true,
+        "parameters": {
+          "low": 0,
+          "mid": 0,
+          "high": 3
+        }
+      },
+      {
+        "kind": "gain",
+        "enabled": true,
+        "parameters": {
+          "gain": -3
+        }
+      },
+      {
+        "kind": "limiter",
+        "enabled": true,
+        "parameters": {
+          "ceiling": -2,
+          "release": 65
+        }
+      }
+    ]
+  }
+]

@@ -69,6 +69,9 @@ jobs:
       - name: Verify rack processor processing allocations
         run: cargo run --release --locked -p piratewave-core --example rack_processors_check
 
+      - name: Verify effect preset speech renders and processing allocations
+        run: cargo run --release --locked --example effect_presets_check
+
       - name: Verify shared recording histories and allocation-free rendering
         run: cargo run --release --locked -p piratewave-core --example recording_check
 

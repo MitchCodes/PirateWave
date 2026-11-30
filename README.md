@@ -11,11 +11,12 @@ PirateWave is in beta. Optional voice conversion and local voice training have a
 - Physical and virtual audio devices, desktop loopback, and individual application capture.
 - Visual routing with processors, switches, recording nodes, and automatic ducking.
 - Microphone cleanup, RNNoise suppression, dynamics, EQ, pitch correction, modulation, delay, and reverb.
+- [Effect Presets](docs/EFFECT_PRESETS.md): 16 built-in effect chains, personal presets, and import/export.
 - Soundboard playback, global shortcuts, recent-history recording, cropping, and WAV/MP3 export.
 - Autosaved workspaces and seven importable **Cookbook** recipes.
 - [Audio scenes, synchronized multitrack sessions and guided automation](docs/WORKFLOWS.md).
 - Loupedeck and Stream Deck controls, VST hosting, and extensions for custom nodes and effects.
-- Audio checks, test signals, references, and controller-icon creation on the **Tools** page.
+- Audio checks, test signals, and references on the **Tools** page.
 
 ## Get started
 
@@ -69,6 +70,7 @@ Start with the [documentation index](docs/README.md), or choose a guide:
 | Device sample rates and formats | [Audio format settings](docs/AUDIO_FORMATS.md) |
 | Mixer and routing | [Workspace layout](docs/WORKSPACE_LAYOUT.md) |
 | Microphone processing | [Rack processors](docs/RACK_PROCESSORS.md), [Effect tuning](docs/EFFECT_TUNING.md) |
+| Reusable effect chains | [Effect Presets](docs/EFFECT_PRESETS.md) |
 | Application audio | [Application Capture](docs/APPLICATION_CAPTURE.md) |
 | Music ducking | [Auto Ducking](docs/AUTO_DUCKING.md) |
 | Capturing and replaying audio | [Recording](docs/RECORDING.md) |

@@ -15,6 +15,7 @@ mod audio_format;
 mod audio_widgets;
 mod controller;
 mod ducking;
+mod effect_presets;
 mod effect_tuning;
 mod extensions;
 mod keybinds;
@@ -145,6 +146,7 @@ struct Loaded {
     result: Result<Clip, String>,
 }
 pub struct PirateWaveApp {
+    preset_ui: effect_presets::PresetsUi,
     editing: editing::Editing,
     format_picker: audio_format::FormatPicker,
     workflow_ui: workflows::WorkflowUi,
@@ -349,6 +351,7 @@ impl PirateWaveApp {
             })
             .expect("Asset loader thread");
         let mut app = Self {
+            preset_ui: effect_presets::PresetsUi::new(smoke),
             effect_tuning: Default::default(),
             editing: Default::default(),
             format_picker: Default::default(),
@@ -1068,6 +1071,7 @@ impl PirateWaveApp {
         self.rack_controls(ui, index);
     }
     fn rack_controls(&mut self, ui: &mut egui::Ui, index: usize) {
+        self.preset_rack_button(ui, index);
         let mut changed = false;
         let mut add = None;
         if matches!(self.project.nodes[index].kind, NodeKind::Recording) {
@@ -2355,6 +2359,10 @@ impl PirateWaveApp {
         if !self.smoke {
             return;
         }
+        if std::env::args().any(|a| a == "--presets-ui-smoke") {
+            self.presets_smoke_tick(ctx);
+            return;
+        }
         if std::env::args().any(|a| a == "--effect-tuning-smoke") {
             self.effect_tuning_smoke_tick(ctx);
             return;
@@ -3235,6 +3243,7 @@ impl eframe::App for PirateWaveApp {
                         }
                     });
             });
+        self.effect_presets_window(ctx);
         self.effect_tuning.finish_frame(
             &self.engine,
             self.status.running && !ctx.input(|i| i.viewport().minimized.unwrap_or(false)),
