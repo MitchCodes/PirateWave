@@ -334,7 +334,6 @@ impl ShortcutAction {
 #[serde(default)]
 pub struct AppSettings {
     pub experimental_vst_editors: bool,
-    pub obs_port: u16,
     pub loupedeck_enabled: bool,
     pub version: u32,
     pub keybinds: BTreeMap<AppAction, String>,
@@ -458,7 +457,6 @@ impl Default for AppSettings {
     fn default() -> Self {
         Self {
             experimental_vst_editors: false,
-            obs_port: 4455,
             loupedeck_enabled: false,
             version: 1,
             startup: StartupSettings::default(),

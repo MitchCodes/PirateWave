@@ -1,7 +1,6 @@
 //! Optional workbench utilities. Device streams and analysis are isolated from
 //! the project engine; opening a page never starts a stream or edits a project.
 pub mod analysis;
-pub mod icons;
 pub mod session;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -20,10 +19,9 @@ pub enum Tool {
     DeviceAtlas,
     LevelGuide,
     VoiceSandbox,
-    KeyCanvas,
 }
 impl Tool {
-    pub const ALL: [Self; 15] = [
+    pub const ALL: [Self; 14] = [
         Self::SoundCheck,
         Self::SignalCheck,
         Self::RoomHush,
@@ -38,7 +36,6 @@ impl Tool {
         Self::BufferBudget,
         Self::VocalMap,
         Self::LevelGuide,
-        Self::KeyCanvas,
     ];
     pub fn name(self) -> &'static str {
         match self {
@@ -56,7 +53,6 @@ impl Tool {
             Self::DeviceAtlas => "Device Atlas",
             Self::LevelGuide => "Level Guide",
             Self::VoiceSandbox => "Voice Sandbox",
-            Self::KeyCanvas => "Key Canvas",
         }
     }
     pub fn category(self) -> &'static str {
@@ -67,7 +63,6 @@ impl Tool {
             | Self::ListenBack
             | Self::VoiceSandbox => "Microphone",
             Self::BufferBudget | Self::VocalMap | Self::LevelGuide => "Reference",
-            Self::KeyCanvas => "Controller",
             _ => "Setup",
         }
     }
@@ -108,9 +103,6 @@ impl Tool {
             Self::LevelGuide => "Explore digital level, amplitude and acoustic reference scales.",
             Self::VoiceSandbox => {
                 "Audition character effects locally without changing your project racks."
-            }
-            Self::KeyCanvas => {
-                "Create original controller icons and export a matching set of PNGs."
             }
         }
     }

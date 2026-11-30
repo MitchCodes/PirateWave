@@ -3,7 +3,6 @@ use super::*;
 use crate::tools::{
     self as workbench,
     analysis::Reading,
-    icons::{self, Design, Glyph},
     session::{Config, Mode, Session, Snapshot, Wave},
     Tool,
 };
@@ -36,10 +35,6 @@ pub(super) struct ToolsUi {
     digital_db: f32,
     acoustic: usize,
     voice_preset: usize,
-    design: Design,
-    preview: Option<egui::TextureHandle>,
-    rendered: Option<Design>,
-    export: Option<mpsc::Receiver<Result<String, String>>>,
     headphone_confirmed: bool,
     smoke_prepared: bool,
 }
@@ -73,10 +68,6 @@ impl Default for ToolsUi {
             digital_db: -18.,
             acoustic: 2,
             voice_preset: 0,
-            design: Design::default(),
-            preview: None,
-            rendered: None,
-            export: None,
             headphone_confirmed: false,
             smoke_prepared: false,
         }
@@ -150,19 +141,6 @@ impl ToolsUi {
                 _ => {}
             }
         }
-        if let Some(rx) = &self.export {
-            match rx.try_recv() {
-                Ok(result) => {
-                    self.message = result.unwrap_or_else(|e| format!("Export failed: {e}"));
-                    self.export = None;
-                }
-                Err(mpsc::TryRecvError::Disconnected) => {
-                    self.message = "Export worker stopped unexpectedly".into();
-                    self.export = None;
-                }
-                _ => {}
-            }
-        }
     }
     fn scan(&mut self) {
         if self.scan.is_some() {
@@ -227,7 +205,6 @@ impl PirateWaveApp {
             )
         }));
         pages.push((View::Tool(Tool::VoiceSandbox), "voice-narrow".into(), 1000.));
-        pages.push((View::Tool(Tool::KeyCanvas), "icons-narrow".into(), 1000.));
         if self.smoke_stage >= pages.len() {
             let _=std::fs::write("dist/tools-ui-smoke-result.txt",format!("PASS: {} native Tools screenshots. Generated signal and endpoint fixtures only; no audio devices opened.\n",pages.len()));
             ctx.send_viewport_cmd(egui::ViewportCommand::Close);
@@ -334,7 +311,7 @@ impl PirateWaveApp {
     }
     pub(super) fn tools_page(&mut self, ui: &mut egui::Ui) {
         ui.heading("Your audio workbench.");
-        ui.label("Independent tools for checking a setup, understanding a signal and creating controller artwork.");
+        ui.label("Independent tools for checking an audio setup and understanding a signal.");
         ui.small("Tools do not alter your project or start audio until you ask. Leaving a tool stops its test streams.");
         ui.add_space(12.);
         ui.horizontal_wrapped(|ui| {
@@ -344,7 +321,7 @@ impl PirateWaveApp {
                     .hint_text("Name or purpose")
                     .desired_width(240.),
             );
-            for category in ["All", "Microphone", "Setup", "Reference", "Controller"] {
+            for category in ["All", "Microphone", "Setup", "Reference"] {
                 ui.selectable_value(&mut self.tools_ui.category, category.into(), category);
             }
         });
@@ -414,7 +391,6 @@ impl PirateWaveApp {
             Tool::DeviceAtlas | Tool::ClockScope => {
                 self.endpoint_tool(ui, tool == Tool::ClockScope)
             }
-            Tool::KeyCanvas => self.icon_tool(ui),
             Tool::SoundCheck => {
                 ui.collapsing("1 · Endpoint overview", |ui| self.endpoint_tool(ui, true));
                 self.audio_tool(ui, tool);
@@ -999,90 +975,6 @@ impl PirateWaveApp {
         }
         ui.small("These are independent DSP auditions. Pitch changes do not preserve formants; no AI model or voice cloning is used. Nothing is added to your project.");
     }
-    fn icon_tool(&mut self, ui: &mut egui::Ui) {
-        let s = &mut self.tools_ui;
-        ui.horizontal_wrapped(|ui| {
-            for glyph in Glyph::ALL {
-                ui.selectable_value(&mut s.design.glyph, glyph, glyph.name());
-            }
-        });
-        ui.horizontal_wrapped(|ui| {
-            ui.label("Label");
-            ui.add(
-                egui::TextEdit::singleline(&mut s.design.label)
-                    .char_limit(24)
-                    .desired_width(220.),
-            );
-            ui.label("Export size");
-            for size in [144, 288, 576] {
-                ui.selectable_value(&mut s.design.size, size, format!("{size} px"));
-            }
-        });
-        ui.horizontal_wrapped(|ui| {
-            ui.label("Background");
-            ui.color_edit_button_srgba_unmultiplied(&mut s.design.background);
-            ui.label("Symbol");
-            ui.color_edit_button_srgba_unmultiplied(&mut s.design.foreground);
-            ui.label("Label color");
-            ui.color_edit_button_srgba_unmultiplied(&mut s.design.label_color);
-        });
-        ui.horizontal_wrapped(|ui| {
-            ui.checkbox(&mut s.design.gradient, "Gradient");
-            ui.checkbox(&mut s.design.rounded, "Rounded corners");
-            ui.checkbox(&mut s.design.transparent, "Transparent background");
-        });
-        if s.rendered.as_ref() != Some(&s.design) {
-            let mut preview = s.design.clone();
-            preview.size = 288;
-            match icons::render(&preview) {
-                Ok(image) => {
-                    let color =
-                        egui::ColorImage::from_rgba_unmultiplied([288, 288], image.as_raw());
-                    s.preview = Some(ui.ctx().load_texture(
-                        "key_canvas_preview",
-                        color,
-                        Default::default(),
-                    ));
-                    s.rendered = Some(s.design.clone());
-                }
-                Err(e) => s.message = e,
-            }
-        }
-        if let Some(texture) = &s.preview {
-            ui.add(egui::Image::new(texture).fit_to_exact_size(Vec2::splat(230.)));
-        }
-        ui.small("Preview uses the same renderer as export. Matching sets include ten original action symbols with shared colors, background and size.");
-        ui.horizontal_wrapped(|ui| {
-            ui.add_enabled_ui(s.export.is_none(), |ui| {
-                if ui.button("Save icon PNG…").clicked() && !self.smoke {
-                    if let Some(path) = rfd::FileDialog::new()
-                        .add_filter("PNG image", &["png"])
-                        .set_file_name(format!(
-                            "piratewave-{}.png",
-                            s.design.glyph.name().to_lowercase()
-                        ))
-                        .save_file()
-                    {
-                        s.export = Some(export_icons(s.design.clone(), path, false));
-                    }
-                }
-                if ui.button("Save matching set ZIP…").clicked() && !self.smoke {
-                    if let Some(path) = rfd::FileDialog::new()
-                        .add_filter("ZIP archive", &["zip"])
-                        .set_file_name("piratewave-controller-icons.zip")
-                        .save_file()
-                    {
-                        s.export = Some(export_icons(s.design.clone(), path, true));
-                    }
-                }
-            });
-            if s.export.is_some() {
-                ui.spinner();
-                ui.label("Rendering export…");
-            }
-        });
-        ui.small("Assign exported icons explicitly in Stream Deck or your controller software. Existing profiles are not modified.");
-    }
 }
 
 fn device_picker(
@@ -1286,51 +1178,6 @@ fn spectrum(ui: &mut egui::Ui, values: &[f32], held: &[f32], rate: u32, size: us
     ));
 }
 
-fn export_icons(
-    design: Design,
-    path: PathBuf,
-    set: bool,
-) -> mpsc::Receiver<Result<String, String>> {
-    let (tx, rx) = mpsc::sync_channel(1);
-    thread::spawn(move || {
-        let result = (|| -> Result<String, String> {
-            if set {
-                use std::io::Write;
-                let file = std::fs::File::create(&path).map_err(|e| e.to_string())?;
-                let mut zip = zip::ZipWriter::new(file);
-                for glyph in Glyph::ALL {
-                    let d = Design {
-                        glyph,
-                        label: glyph.name().to_uppercase(),
-                        ..design.clone()
-                    };
-                    let image = icons::render(&d)?;
-                    let mut png = std::io::Cursor::new(Vec::new());
-                    image
-                        .write_to(&mut png, image::ImageFormat::Png)
-                        .map_err(|e| e.to_string())?;
-                    zip.start_file(
-                        format!("piratewave-{}.png", glyph.name().to_lowercase()),
-                        zip::write::FileOptions::default()
-                            .compression_method(zip::CompressionMethod::Deflated),
-                    )
-                    .map_err(|e| e.to_string())?;
-                    zip.write_all(&png.into_inner())
-                        .map_err(|e| e.to_string())?;
-                }
-                zip.finish().map_err(|e| e.to_string())?;
-            } else {
-                icons::render(&design)?
-                    .save_with_format(&path, image::ImageFormat::Png)
-                    .map_err(|e| e.to_string())?;
-            }
-            Ok(format!("Saved {}", path.display()))
-        })();
-        let _ = tx.send(result);
-    });
-    rx
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -1473,48 +1320,5 @@ mod tests {
                 },
             );
         }
-    }
-    #[test]
-    fn png_and_matching_set_exports_decode_and_preserve_alpha() {
-        let root = std::env::temp_dir().join(format!(
-            "piratewave-tool-export-{}",
-            piratewave_core::recording::RecordSlot::new("").id
-        ));
-        std::fs::create_dir_all(&root).unwrap();
-        let d = Design {
-            size: 144,
-            transparent: true,
-            ..Design::default()
-        };
-        export_icons(d.clone(), root.join("one.png"), false)
-            .recv_timeout(Duration::from_secs(10))
-            .unwrap()
-            .unwrap();
-        let png = image::open(root.join("one.png")).unwrap().to_rgba8();
-        assert_eq!(png.dimensions(), (144, 144));
-        assert_eq!(png.get_pixel(0, 0)[3], 0);
-        export_icons(d, root.join("set.zip"), true)
-            .recv_timeout(Duration::from_secs(10))
-            .unwrap()
-            .unwrap();
-        let mut archive =
-            zip::ZipArchive::new(std::fs::File::open(root.join("set.zip")).unwrap()).unwrap();
-        assert_eq!(archive.len(), 10);
-        for i in 0..archive.len() {
-            use std::io::Read;
-            let mut bytes = vec![];
-            archive
-                .by_index(i)
-                .unwrap()
-                .read_to_end(&mut bytes)
-                .unwrap();
-            assert_eq!(image::load_from_memory(&bytes).unwrap().width(), 144);
-        }
-        drop(archive);
-        assert!(root
-            .canonicalize()
-            .unwrap()
-            .starts_with(std::env::temp_dir().canonicalize().unwrap()));
-        std::fs::remove_dir_all(root).unwrap();
     }
 }

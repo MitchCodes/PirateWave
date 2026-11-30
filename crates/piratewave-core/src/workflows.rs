@@ -14,8 +14,6 @@ pub fn new_id() -> u64 {
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Workflows {
-    #[serde(skip_serializing_if = "Vec::is_empty")]
-    pub obs_scene_links: Vec<ObsSceneLink>,
     pub scenes: Vec<Scene>,
     pub sessions: Vec<SessionConfig>,
     pub rules: Vec<Rule>,
@@ -23,18 +21,11 @@ pub struct Workflows {
 }
 impl Workflows {
     pub fn is_empty(&self) -> bool {
-        self.obs_scene_links.is_empty()
-            && self.scenes.is_empty()
+        self.scenes.is_empty()
             && self.sessions.is_empty()
             && self.rules.is_empty()
             && self.automation_keybinds.values().all(|s| s.is_empty())
     }
-}
-/// Exact OBS program-scene name mapped to a stable audio-scene ID.
-#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-pub struct ObsSceneLink {
-    pub obs_scene: String,
-    pub audio_scene: u64,
 }
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Hash, Ord, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -505,21 +496,6 @@ pub enum Step {
     },
 }
 pub fn validate(project: &Project) -> Result<(), String> {
-    let mut obs_names = std::collections::HashSet::new();
-    if project.workflows.obs_scene_links.len() > 128
-        || project.workflows.obs_scene_links.iter().any(|link| {
-            link.obs_scene.trim().is_empty()
-                || link.obs_scene.len() > 256
-                || link.audio_scene == 0
-                || !obs_names.insert(&link.obs_scene)
-        })
-    {
-        return Err(
-            "OBS scene links need unique OBS names and valid audio-scene IDs (up to 128 links)"
-                .into(),
-        );
-    }
-
     use std::collections::HashSet;
     fn named<'a>(items: impl Iterator<Item = (u64, &'a str)>, limit: usize) -> Result<(), String> {
         let mut ids = HashSet::new();
@@ -838,6 +814,32 @@ mod tests {
         assert!(!json.contains("workflows"));
         let restored: Project = serde_json::from_str(&json).unwrap();
         assert!(restored.workflows.is_empty());
+    }
+    #[test]
+    fn removed_obs_fields_do_not_prevent_loading_saved_workspaces_and_settings() {
+        let mut project = Project::default();
+        project.workflows.scenes.push(Scene::capture(
+            &project,
+            &EffectRegistry::default(),
+            "Saved mix".into(),
+        ));
+        let mut json = serde_json::to_value(&project).unwrap();
+        json["workflows"]["obs_scene_links"] = serde_json::json!([
+            {"obs_scene": "Broadcast", "audio_scene": project.workflows.scenes[0].id}
+        ]);
+        let restored: Project = serde_json::from_value(json).unwrap();
+        assert_eq!(restored.workflows.scenes[0].name, "Saved mix");
+        assert!(validate(&restored).is_ok());
+        assert!(!serde_json::to_string(&restored)
+            .unwrap()
+            .contains("obs_scene_links"));
+
+        let settings: crate::shortcuts::AppSettings =
+            serde_json::from_str(r#"{"obs_port":4455,"loupedeck_enabled":true}"#).unwrap();
+        assert!(settings.loupedeck_enabled);
+        assert!(!serde_json::to_string(&settings)
+            .unwrap()
+            .contains("obs_port"));
     }
     #[test]
     fn duplicate_names_and_raw_bus_tracks_are_rejected() {

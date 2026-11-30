@@ -23,7 +23,6 @@ project or change its routing/effects. No test audio starts just by opening a pa
 | Buffer Budget | Custom frame counts, rate presets, stage counts and a comparison table. |
 | Vocal Map | Interactive voice-frequency regions and a calibrated bell-EQ response preview. |
 | Level Guide | Digital amplitude/dBFS exploration and separate approximate acoustic landmarks. |
-| Key Canvas | Original geometric controller icons, colors, gradients, transparency, labels and PNG/ZIP export. |
 
 ## Audio lifecycle
 
@@ -76,11 +75,7 @@ clone voices, or add effects to the project.
   preview, not a change to a rack. Acoustic landmarks in Level Guide are approximate
   and cannot be converted directly into digital meter readings.
 
-Audio stays in bounded memory and is not saved or uploaded. Only explicit artwork
-exports write files. Key Canvas exports 144, 288 or 576-pixel PNGs, or a ZIP with ten
-matching action symbols. It reuses PirateWave's bundled UI font and original geometric
-artwork; no PirateWaved artwork, logos or source code are included. Import icons into
-controller software explicitly; existing controller profiles are never modified.
+Audio stays in bounded memory and is not saved or uploaded.
 
 ## Research and implementation choices
 
@@ -102,7 +97,6 @@ visual style. Functional references:
 - References: [buffer math](https://patchd.studio/tools/buffer-size-latency-calculator),
   [EQ regions](https://patchd.studio/tools/eq-frequency-chart),
   [decibel scales](https://patchd.studio/tools/db-loudness-reference).
-- Controller artwork: [key icons](https://patchd.studio/tools/streamdeck-icons).
 
 Webcam-frame, OBS-scene and Twitch-panel designers were omitted because they do not
 fit PirateWave's audio/control workflow.
@@ -111,7 +105,7 @@ fit PirateWave's audio/control workflow.
 
 `cargo test -p piratewave-desktop tools` covers calibrated levels/noise, anti-phase FFT,
 chirp correlation and absent echoes, bounded stereo generators/fades, navigation,
-project/engine isolation, EQ math and actual PNG/ZIP exports. Workspace tests,
+project/engine isolation, EQ math. Workspace tests,
 formatting and Clippy remain the normal checks.
 
 `PirateWave --tools-ui-smoke` creates native screenshots for the catalog and all tools,
