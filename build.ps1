@@ -108,7 +108,7 @@ foreach ($taskReadmeGuide in @('EFFECT_PRESETS','AUDIO_FORMATS','PLUGIN_DEVELOPM
 }
 [IO.File]::WriteAllText((Join-Path (Resolve-Path $taskPublicStage).Path 'README.md'), $taskPortableReadme, [Text.UTF8Encoding]::new($false))
 New-Item -ItemType Directory -Path (Join-Path $taskPublicStage 'docs') | Out-Null
-foreach ($taskPublicDoc in @('EFFECT_PRESETS.md','EFFECT_PRESET_RESEARCH.md','AUDIO_FORMATS.md','WORKFLOWS.md','WORKFLOW_DEVELOPMENT.md','WORKFLOW_VALIDATION.md','COOKBOOK.md','AUDIO_RECOVERY.md','DEVICE_DISCOVERY_MEMORY.md','WORKSPACES.md','EFFECT_TUNING.md','TOOLS.md','STREAM_DECK.md','PLUGIN_DEVELOPMENT.md','WORKSPACE_LAYOUT.md','AUTO_DUCKING.md','LOUPEDECK.md','RECORDING.md','RACK_PROCESSORS.md','APPLICATION_CAPTURE.md','AUTOMATIC_VOICE_CORRECTION.md','VST_PLUGINS.md','VOICE_CHANGER.md','VOICE_TRAINING_NOTICES.txt','VOICE_TRAINING_BETA_VALIDATION.json')) {
+foreach ($taskPublicDoc in @('EFFECT_PRESETS.md','EFFECT_PRESET_RESEARCH.md','VOICEMOD_SIX_VOICES_RESEARCH.md','AUDIO_FORMATS.md','WORKFLOWS.md','WORKFLOW_DEVELOPMENT.md','WORKFLOW_VALIDATION.md','COOKBOOK.md','AUDIO_RECOVERY.md','DEVICE_DISCOVERY_MEMORY.md','WORKSPACES.md','EFFECT_TUNING.md','TOOLS.md','STREAM_DECK.md','PLUGIN_DEVELOPMENT.md','WORKSPACE_LAYOUT.md','AUTO_DUCKING.md','LOUPEDECK.md','RECORDING.md','RACK_PROCESSORS.md','APPLICATION_CAPTURE.md','AUTOMATIC_VOICE_CORRECTION.md','VST_PLUGINS.md','VOICE_CHANGER.md','VOICE_TRAINING_NOTICES.txt','VOICE_TRAINING_BETA_VALIDATION.json')) {
     Copy-Item -LiteralPath (Join-Path 'docs' $taskPublicDoc) -Destination (Join-Path $taskPublicStage 'docs')
 }
 $taskGuideText = [IO.File]::ReadAllText((Resolve-Path 'docs/VOICE_TRAINING.md').Path)
@@ -120,4 +120,6 @@ foreach ($taskMedia in @('audio','images','plugins')) {
     Copy-Item -LiteralPath (Join-Path 'dist/PirateWave/docs' $taskMedia) -Destination (Join-Path $taskPublicStage 'docs') -Recurse
 }
 Compress-Archive -Path "$taskPublicStage/*" -DestinationPath $taskArchive -Force
+$taskArchiveHash = (Get-FileHash -LiteralPath $taskArchive -Algorithm SHA256).Hash.ToLowerInvariant()
+[IO.File]::WriteAllText("$taskArchive.sha256", "$taskArchiveHash  $(Split-Path $taskArchive -Leaf)`n", [Text.UTF8Encoding]::new($false))
 Write-Host "Built dist/PirateWave/PirateWave.exe and $taskArchive"
