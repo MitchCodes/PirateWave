@@ -11,6 +11,25 @@ struct Tutorial {
 }
 
 const GUIDES: &[Tutorial] = &[
+    Tutorial {
+        effect: "device_voice",
+        overview: "Turns speech into a small loudspeaker, damaged microphone or communication radio using filters, distortion and synthetic interference.",
+        steps: &["Start with the Megaphone or Tactical Mic preset and click Test. Use headphones and compare Dry at a similar level.", "For a cleaner microphone, reduce Drive, raise Bit depth and Sample hold rate, and set static, crackle and dropouts to zero."],
+        controls: &[
+            ("low_cut", "Removes bass below this frequency. Raising it makes the voice thinner."),
+            ("high_cut", "Removes treble above this frequency. Lower it for narrow radio bandwidth."),
+            ("drive", "Gain into a soft saturator. Higher values create more overload and harmonics."),
+            ("bits", "Rounded to whole bits. Lower values give coarse digital quantization."),
+            ("rate", "How often the signal is sampled and held. Lower values introduce intentional aliasing and digital grit; values above the processing rate use that rate."),
+            ("noise", "Synthetic hiss following the speech envelope. Zero disables it; silence does not generate continuous static."),
+            ("crackle", "Density of brief synthetic interference clicks while speech is active."),
+            ("dropouts", "Frequency of brief signal dips, with softened edges."),
+            ("output", "Trims the wet signal after coloration. Leave headroom for filter overshoot and interference."),
+            ("mix", "0 is original speech, 1 is the processed device sound.")
+        ],
+        listen: "Keep consonants understandable. Reduce interference or widen the bandwidth when words disappear. Device coloration is independently designed and does not load vendor models or impulse responses.",
+        placement: "After voice cleanup and compression; before optional room reverb and a final limiter.",
+    },
  Tutorial {effect:"automatic_gain_control",overview:"Automatically raises quiet speech and reduces loud speech toward a target average level. This controls the signal inside PirateWave, not the physical microphone gain in Windows.",steps:&["Start with Target RMS at -18 dB and the default boost/reduction limits. Speak softly and loudly, allowing a moment for levels to settle.","If room noise becomes audible between phrases, raise Noise floor or reduce Maximum boost. Place a limiter after AGC to catch sudden peaks."],controls:&[("target","The desired average RMS level in dB. This is not a peak ceiling."),("boost","The largest gain increase allowed for quiet speech."),("reduction","The largest gain reduction allowed for loud speech."),("floor","Below this input level the controller returns toward unity gain instead of boosting room noise."),("attack","How quickly gain drops for loud speech. Short times react sooner but can sound less natural."),("release","How slowly gain rises for quiet speech. Longer times avoid pumping between words.")],listen:"Listen for steady speech levels. AGC cannot undo clipping already recorded at the microphone; leave input headroom. Use a final limiter for peaks.",placement:"After noise suppression or a gentle gate, before creative effects and a final limiter."},
 
     Tutorial {

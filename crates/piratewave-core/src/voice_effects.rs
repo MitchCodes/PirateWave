@@ -84,6 +84,7 @@ pub fn is_voice_effect(id: &str) -> bool {
     matches!(
         id,
         "automatic_voice_correction"
+            | "device_voice"
             | "delay"
             | "vocoder"
             | "resonator"

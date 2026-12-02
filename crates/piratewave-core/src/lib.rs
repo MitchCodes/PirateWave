@@ -1,6 +1,7 @@
 //! Device-independent DSP and routing. No GUI, audio driver, or filesystem dependencies.
 pub mod actions;
 pub mod audio_format;
+pub mod audition;
 pub mod control;
 pub mod effect_presets;
 pub mod effects;
@@ -37,3 +38,5 @@ pub mod workflows;
 pub mod scene_runtime;
 
 pub mod automation;
+
+pub mod device_voice;

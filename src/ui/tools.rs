@@ -186,7 +186,7 @@ impl ToolsUi {
             Err(error) => self.message = error,
         }
     }
-    fn busy(&self) -> bool {
+    pub(super) fn busy(&self) -> bool {
         self.session.is_some()
     }
 }
@@ -364,6 +364,12 @@ impl PirateWaveApp {
         }
     }
     pub(super) fn tool_page(&mut self, ui: &mut egui::Ui, tool: Tool) {
+        self.test_ui.stop();
+        self.poll_effect_test();
+        if self.test_ui.busy() {
+            ui.label("Releasing effect test devices…");
+            return;
+        }
         self.tools_ui.poll(Some(tool));
         ui.horizontal_wrapped(|ui| {
             if ui.button("All tools").clicked() {

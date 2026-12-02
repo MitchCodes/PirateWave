@@ -2,7 +2,7 @@ use super::analysis::{Analyzer, Reading};
 use crate::audio_io;
 use crossbeam_queue::ArrayQueue;
 use piratewave_core::{
-    effects::{AudioEffect, EffectRegistry, EffectSpec},
+    effects::{EffectRegistry, EffectSpec},
     Frame, SAMPLE_RATE,
 };
 use std::{
@@ -43,7 +43,7 @@ impl Wave {
         }
     }
 }
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, PartialEq)]
 pub struct Config {
     pub mode: Mode,
     pub input: Option<String>,
@@ -56,6 +56,7 @@ pub struct Config {
     /// 0 both, 1 left, 2 right, 3 inverted right.
     pub channel: usize,
     pub effects: Vec<EffectSpec>,
+    pub dry: bool,
 }
 impl Default for Config {
     fn default() -> Self {
@@ -70,17 +71,24 @@ impl Default for Config {
             wave: Wave::Sine,
             channel: 0,
             effects: vec![],
+            dry: false,
         }
     }
 }
 impl Config {
-    fn validate(&self) -> Result<(), String> {
+    pub(crate) fn validate(&self) -> Result<(), String> {
         if !self.seconds.is_finite()
             || !(1.0..=600.).contains(&self.seconds)
             || !self.frequency.is_finite()
             || !(20.0..=20000.).contains(&self.frequency)
             || !self.level_db.is_finite()
-            || !(-60.0..=-6.0).contains(&self.level_db)
+            || !(-60.0..=if matches!(self.mode, Mode::Voice | Mode::Monitor) {
+                0.
+            } else {
+                -6.
+            })
+                .contains(&self.level_db)
+            || self.effects.len() > 16
             || self.channel > 3
             || ![2048, 8192].contains(&self.fft_size)
         {
@@ -256,15 +264,6 @@ impl Oscillator {
         }
     }
 }
-fn effects(config: &Config) -> Result<Vec<Box<dyn AudioEffect>>, String> {
-    let registry = EffectRegistry::default();
-    config
-        .effects
-        .iter()
-        .filter(|e| e.enabled)
-        .map(|s| registry.create(s, SAMPLE_RATE as f32))
-        .collect()
-}
 fn run(
     mut config: Config,
     updates: mpsc::Receiver<Config>,
@@ -307,11 +306,16 @@ fn run(
     };
     let rate = input.as_ref().map_or(SAMPLE_RATE, |s| s.sample_rate);
     let mut analyzer = Analyzer::new(rate, config.fft_size);
-    let mut processors = if config.mode == Mode::Voice {
-        effects(&config)?
-    } else {
-        vec![]
-    };
+    let mut processors = piratewave_core::audition::Chain::new(
+        if config.mode == Mode::Voice {
+            &config.effects
+        } else {
+            &[]
+        },
+        config.dry,
+        SAMPLE_RATE as f32,
+        &EffectRegistry::default(),
+    )?;
     let mut oscillator = Oscillator::new();
     let start = Instant::now();
     let mut published = start - Duration::from_secs(1);
@@ -357,21 +361,10 @@ fn run(
             if next.fft_size != config.fft_size {
                 analyzer = Analyzer::new(rate, next.fft_size);
             }
-            if config.mode == Mode::Voice && next.effects != config.effects {
-                if next
-                    .effects
-                    .iter()
-                    .map(|s| &s.kind)
-                    .eq(config.effects.iter().map(|s| &s.kind))
-                    && next.effects.len() == processors.len()
-                {
-                    let registry = EffectRegistry::default();
-                    for (fx, spec) in processors.iter_mut().zip(&next.effects) {
-                        registry.configure(fx.as_mut(), spec)?;
-                    }
-                } else {
-                    processors = effects(&next)?;
-                }
+            if config.mode == Mode::Voice
+                && (next.effects != config.effects || next.dry != config.dry)
+            {
+                processors.update(&next.effects, next.dry, &EffectRegistry::default())?;
             }
             config = next;
         }
@@ -415,14 +408,7 @@ fn run(
                 return Err(e);
             }
             if matches!(config.mode, Mode::Monitor | Mode::Voice) {
-                for block in monitor.chunks_mut(piratewave_core::BLOCK_SIZE) {
-                    for fx in &mut processors {
-                        fx.process(block);
-                        if fx.faulted() {
-                            return Err("An audition effect failed; monitoring stopped".into());
-                        }
-                    }
-                }
+                processors.process(&mut monitor)?;
                 let gain = 10_f32.powf(config.level_db / 20.);
                 for frame in monitor.drain(..) {
                     monitor_gain += (gain - monitor_gain) * 0.005;

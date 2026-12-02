@@ -44,6 +44,8 @@ impl PresetsUi {
 }
 
 enum Action {
+    Test(Preset),
+    StopTest,
     Apply(Preset, ApplyMode),
     Capture(Option<Preset>),
     Copy(Preset),
@@ -62,9 +64,10 @@ impl PirateWaveApp {
             ("personal", 1000., 700., 1.),
             ("edit", 1380., 960., 1.25),
             ("recovery", 1000., 700., 1.),
+            ("test", 1380., 960., 1.),
         ];
         if self.smoke_stage >= pages.len() {
-            let _ = std::fs::write("dist/presets-ui-smoke-result.txt", "PASS: 4 native preset library screenshots. In-memory fixtures; no user library, workspace, audio devices or settings changed.\n");
+            let _ = std::fs::write("dist/presets-ui-smoke-result.txt", "PASS: 5 native preset library and Test screenshots. In-memory fixtures; no user library, workspace, audio devices or settings changed.\n");
             ctx.send_viewport_cmd(egui::ViewportCommand::Close);
             return;
         }
@@ -126,6 +129,19 @@ impl PirateWaveApp {
             }
             if self.smoke_stage == 3 {
                 self.preset_ui.store.load_error = Some("Example: the personal library could not be read. Original file is untouched. Repair or move effect-presets.json, then Reload. Built-in presets remain available.".into());
+            }
+            if self.smoke_stage == 4 {
+                self.preset_ui.store.load_error = None;
+                let p = self
+                    .preset_ui
+                    .store
+                    .builtins
+                    .iter()
+                    .find(|p| p.name == "Megaphone")
+                    .unwrap()
+                    .clone();
+                self.preset_ui.selected = Some((p.id.clone(), true));
+                self.test_preset(&p);
             }
             self.preset_ui.smoke_prepared = true;
             self.smoke_at = Instant::now();
@@ -216,6 +232,7 @@ impl PirateWaveApp {
             .map(|n| (n.name.clone(), n.effects.len(), n.effects_disabled));
         let mut open = true;
         let mut action = None;
+        let testing = self.test_ui.testing_preset();
         let state = &mut self.preset_ui;
         egui::Window::new("Effect Presets").id(egui::Id::new("effect-presets-library"))
             .open(&mut open).default_width(660.).default_height(640.).max_width((ctx.screen_rect().width() - 40.).max(280.))
@@ -285,6 +302,7 @@ impl PirateWaveApp {
                                     let selected = state.selected.as_ref().is_some_and(|(id, b)| *id == p.id && *b == builtin);
                                     if ui.add(egui::Button::new(format!("{}  ·  {}  ·  {}", p.name, p.category, if builtin { "Built-in" } else { "My preset" })).selected(selected).wrap_mode(egui::TextWrapMode::Truncate)).clicked() {
                                         state.selected = Some((p.id.clone(), builtin)); state.draft = None; state.delete = None;
+                                        if testing { action = Some(Action::Test(p.clone())); }
                                     }
                                 });
                             });
@@ -298,6 +316,10 @@ impl PirateWaveApp {
                 ui.separator();
                 if let Some((preset, builtin)) = state.selected.as_ref().and_then(|(id,b)| state.store.find(id,*b).cloned().map(|p| (p,*b))) {
                     ui.strong(&preset.name);
+                    ui.horizontal(|ui| {
+                        if ui.button("Test preset").clicked() { action = Some(Action::Test(preset.clone())); }
+                        if testing && ui.button("Stop test").clicked() { action = Some(Action::StopTest); }
+                    });
                     ui.horizontal_wrapped(|ui| {
                         if ui.add_enabled(target.is_ok(), egui::Button::new("Replace chain")).clicked() { action = Some(Action::Apply(preset.clone(), ApplyMode::Replace)); }
                         if ui.add_enabled(target.is_ok(), egui::Button::new("Add to chain")).clicked() { action = Some(Action::Apply(preset.clone(), ApplyMode::Append)); }
@@ -332,6 +354,9 @@ impl PirateWaveApp {
 
             });
         self.preset_ui.open = open;
+        if !open {
+            self.test_ui.stop_preset();
+        }
         if let Some(action) = action {
             if let Err(error) = self.preset_action(action) {
                 self.preset_ui.message = error;
@@ -341,6 +366,8 @@ impl PirateWaveApp {
 
     fn preset_action(&mut self, action: Action) -> Result<(), String> {
         match action {
+            Action::Test(p) => self.test_preset(&p),
+            Action::StopTest => self.test_ui.stop_preset(),
             Action::Apply(p, mode) => self.apply_effect_preset(&p, mode)?,
             Action::Capture(p) => self.capture_effect_preset(p)?,
             Action::Metadata(p) => self.preset_ui.draft = Some((p, true)),

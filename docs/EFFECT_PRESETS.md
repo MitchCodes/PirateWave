@@ -15,8 +15,8 @@ individual enabled states. They work without AI models or additional plugins.
    bypassed: enable it to hear the applied chain. Presets do not change routing,
    node gain, mute, device selection, or recording configuration.
 
-The starting library contains 16 original PirateWave approximations informed by
-verified effects-based Voicemod definitions. Built-ins cannot be overwritten or
+The library contains 22 original PirateWave presets informed by effects-based
+Voicemod definitions and the six-voice research described below. Built-ins cannot be overwritten or
 deleted. Choose **Save a copy** to create a personal version. These are character
 approximations, not exact Voicemod sound or preset-file compatibility. See the
 [research and limitations](EFFECT_PRESET_RESEARCH.md) for source classifications.
@@ -79,14 +79,51 @@ checkout's unrelated audio changes. `cargo fmt --all -- --check`,
 `cargo clippy --offline --locked --workspace --all-targets -- -D warnings`, and the
 native desktop build passed. Existing warnings in the vendored VST dependency remain.
 
-Four native screenshots were inspected: built-in browsing, a personal preset at the
+Initial release validation: four native screenshots were inspected: built-in browsing, a personal preset at the
 minimum window size, metadata editing at 125% scaling, and a simulated corrupt-library
 recovery message. Interaction tests also exercise save/update, delete cancellation
 and confirmation, replacement/append, and one-step undo/redo.
 
-All sixteen chains rendered the bundled 16 kHz speech fixture with zero processing
+Initial release validation: all sixteen original chains rendered the bundled 16 kHz speech fixture with zero processing
 allocations, no processor faults, finite non-silent output, and peaks below full scale
 (observed peaks 0.138–0.794). The separate stability test exercises 8, 44.1, 48, 96, and
 384 kHz input, silence, voiced bursts, loud transients, irregular blocks, and resets.
 These checks validate PirateWave's implementations; they do not establish an A/B
 listening match with Voicemod. See the [research limitations](EFFECT_PRESET_RESEARCH.md).
+
+## Live Test
+
+Click **Test** beside a rack's Presets button, or **Test preset** in the preset library.
+The first test uses the system default input and output. Speak into your microphone;
+use headphones to avoid feedback. Test runs independently of workspace routes and
+starts at -12 dB. Its floating controls offer level and dry comparison, and device
+overrides while stopped. Default endpoints are resolved again on each start.
+
+Rack edits, including individual effect toggles, update the live test. During a
+preset test, selecting another preset switches the test without applying or saving
+it. Structural chain changes crossfade over 50 ms. Stop test, closing its window,
+closing the preset library during a preset test, changing workspaces, removing the
+tested rack, or opening an audio workbench tool stops the test. Global Stop audio
+and Stop sounds also stop it. Audio-device failures stop the session with an error.
+The main mix may still be running; stop it first if you want to hear only Test.
+
+The library now contains 22 presets, including Megaphone, Battlefield Radio,
+Trash Mic, Voice Enhancer, Tactical Mic, and Deep. Device Voice adds adjustable
+high/low cuts, saturation, bit depth, sample hold, gated hiss, crackle and dropouts.
+These six are independently authored interpretations. Battlefield Radio is a DSP
+interpretation of a source voice officially tagged AI. Exact source chains and
+perceptual equivalence are unverified; see [six-voice research](VOICEMOD_SIX_VOICES_RESEARCH.md).
+No proprietary models, impulse responses or audio assets are included.
+
+### Test and six-voice validation (December 2, 2026)
+
+The isolated workspace suite passed 349 tests with 12 existing hardware/oracle tests
+ignored; formatting and workspace Clippy checks passed. Tests cover audition chain
+crossfades, dry mode, enable toggles, live edits, workspace isolation and stop on
+source removal/workspace changes. Device Voice checks cover filter response, silence,
+reset determinism, block partitioning and parameter extremes. All 22 presets rendered
+the speech fixture with zero sample-processing allocations and no clipped samples.
+The six new release renders used 0.16-1.73% of realtime on this machine; this is a
+fixture benchmark, not a live-device latency guarantee. Native UI smoke covers five
+screens, including preset Test controls, without opening audio devices. Listening
+comparison and a live microphone/headphone session remain unverified.

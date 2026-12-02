@@ -173,10 +173,7 @@ fn unique_names_remain_bounded_and_unicode_safe() {
 fn bundled_library_is_distinct_portable_and_stable_on_audio() {
     let registry = EffectRegistry::default();
     let presets = builtins(&registry);
-    assert!(
-        (12..=20).contains(&presets.len()),
-        "Curated library must ship 12–20 verified presets"
-    );
+    assert!(presets.len() == 22, "Curated library must ship 22 presets");
     PresetFile {
         presets: presets.clone(),
         ..Default::default()

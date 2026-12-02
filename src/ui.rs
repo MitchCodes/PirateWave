@@ -16,6 +16,7 @@ mod audio_widgets;
 mod controller;
 mod ducking;
 mod effect_presets;
+mod effect_test;
 mod effect_tuning;
 mod extensions;
 mod keybinds;
@@ -146,6 +147,7 @@ struct Loaded {
     result: Result<Clip, String>,
 }
 pub struct PirateWaveApp {
+    test_ui: effect_test::TestUi,
     preset_ui: effect_presets::PresetsUi,
     editing: editing::Editing,
     format_picker: audio_format::FormatPicker,
@@ -351,6 +353,7 @@ impl PirateWaveApp {
             })
             .expect("Asset loader thread");
         let mut app = Self {
+            test_ui: Default::default(),
             preset_ui: effect_presets::PresetsUi::new(smoke),
             effect_tuning: Default::default(),
             editing: Default::default(),
@@ -465,6 +468,11 @@ impl PirateWaveApp {
         self.needs_restart |= restart;
     }
     fn command(&mut self, command: Command) {
+        if matches!(command, Command::Stop | Command::StopSounds)
+            || matches!(command, Command::Toggle(_)) && self.status.running
+        {
+            self.test_ui.stop();
+        }
         let command = if let Some(context) = self.workflow_ui.context {
             self.workflow_ui.command_sent = true;
             Command::Perform {
@@ -1071,7 +1079,10 @@ impl PirateWaveApp {
         self.rack_controls(ui, index);
     }
     fn rack_controls(&mut self, ui: &mut egui::Ui, index: usize) {
-        self.preset_rack_button(ui, index);
+        ui.horizontal_wrapped(|ui| {
+            self.preset_rack_button(ui, index);
+            self.test_rack_button(ui, index);
+        });
         let mut changed = false;
         let mut add = None;
         if matches!(self.project.nodes[index].kind, NodeKind::Recording) {
@@ -3244,6 +3255,7 @@ impl eframe::App for PirateWaveApp {
                     });
             });
         self.effect_presets_window(ctx);
+        self.effect_test_window(ctx);
         self.effect_tuning.finish_frame(
             &self.engine,
             self.status.running && !ctx.input(|i| i.viewport().minimized.unwrap_or(false)),
@@ -3258,6 +3270,7 @@ impl eframe::App for PirateWaveApp {
         ctx.request_repaint_after(Duration::from_millis(33));
     }
     fn on_exit(&mut self, _: Option<&eframe::glow::Context>) {
+        self.test_ui.stop();
         self.tools_ui.stop();
         self.voice_ui.training.shutdown();
         if !self.smoke && self.settings_dirty {

@@ -131,6 +131,7 @@ impl Default for EffectRegistry {
         let mut registry = Self { factories: vec![] };
         registry.register(crate::automatic_gain::factory()).unwrap();
         registry.register(crate::reverb::factory()).unwrap();
+        registry.register(crate::device_voice::factory()).unwrap();
         for factory in crate::rack_processors::factories() {
             registry.register(factory).unwrap();
         }

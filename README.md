@@ -11,7 +11,7 @@ PirateWave is in beta. Optional voice conversion and local voice training have a
 - Physical and virtual audio devices, desktop loopback, and individual application capture.
 - Visual routing with processors, switches, recording nodes, and automatic ducking.
 - Microphone cleanup, RNNoise suppression, dynamics, EQ, pitch correction, modulation, delay, and reverb.
-- [Effect Presets](docs/EFFECT_PRESETS.md): 16 built-in effect chains, personal presets, and import/export.
+- [Effect Presets](docs/EFFECT_PRESETS.md): 22 built-in effect chains with live Test, personal presets, and import/export.
 - Soundboard playback, global shortcuts, recent-history recording, cropping, and WAV/MP3 export.
 - Autosaved workspaces and seven importable **Cookbook** recipes.
 - [Audio scenes, synchronized multitrack sessions and guided automation](docs/WORKFLOWS.md).
